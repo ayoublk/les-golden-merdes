@@ -6,7 +6,7 @@ export async function createRecapPdf(report,{jsPDF,fonts,loadImage,onProgress=()
  const doc=new jsPDF({unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
  doc.addFileToVFS('Vera.ttf',fonts.regular);doc.addFont('Vera.ttf','Vera','normal');
  doc.addFileToVFS('VeraBd.ttf',fonts.bold);doc.addFont('VeraBd.ttf','Vera','bold');
- doc.setProperties({title:`Les Golden Merdes - salon ${clean(report.code)}`,subject:'Films, questionnaires et palmarès de la soirée Halloween',author:'Le Septième Stream',creator:'Les Golden Merdes'});
+ doc.setProperties({title:`Les Golden Merdes - salon ${clean(report.code)}`,subject:`Films, questionnaires et palmarès de la soirée ${report.theme==='christmas'?'de Noël':'Halloween'}`,author:'Le Septième Stream',creator:'Les Golden Merdes'});
  let y=30,section='LES ARCHIVES DE LA SÉANCE',missingImages=0;
  const margin=18,width=174,bottom=276;
  function font(size=10,bold=false,color=ink){doc.setFont('Vera',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);}
@@ -22,7 +22,7 @@ export async function createRecapPdf(report,{jsPDF,fonts,loadImage,onProgress=()
   try{value=url?await loadImage(url):null;if(value){const ratio=Math.min(w/value.width,h/value.height),dw=value.width*ratio,dh=value.height*ratio;doc.addImage(value.data,'JPEG',x+(w-dw)/2,top+(h-dh)/2,dw,dh,undefined,'FAST');return;}}catch{/* A missing image must not prevent the rest of the report. */}
   missingImages++;font(9,false,muted);doc.text(label+' indisponible',x+w/2,top+h/2,{align:'center'});
  }
- page('LE SEPTIÈME STREAM / SPÉCIALE HALLOWEEN',true);
+ page(report.theme==='christmas'?'LE SEPTIÈME STREAM / SPÉCIALE NOËL':'LE SEPTIÈME STREAM / SPÉCIALE HALLOWEEN',true);
  y=65;text('LES\nGOLDEN\nMERDES.',{size:34,bold:true,line:17,gap:15});
  text('LE RÉCAPITULATIF DE LA SOIRÉE',{size:12,bold:true,color:orange,gap:9});
  text(`${report.films.length} films imaginés entre amis.\nLes idées, les images et le palmarès.`,{size:12,line:7,gap:14});

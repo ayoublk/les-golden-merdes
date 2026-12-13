@@ -1,10 +1,10 @@
-// Restore the validated 2026-10-23 backend release, not the current working tree.
+// Restore the validated 2026-12-13 backend release, not the current working tree.
 // Default: read-only inspection. --apply restores these exact images and polls readiness.
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 const project='emestreamhalloween',region='europe-west1';
-const game="europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-game@sha256:88268cf52040c06c068a8eea9319445a0ce664f6fe35348278195566eba588fc";
-const worker="europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-worker@sha256:09205c2b992d28e63f24134be642345fe90bcea3743630c29b715187ea3901a1";
+const game="europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-game@sha256:d38b35d147908f516c40f1bfa17b3ead22e3580b77b60ca8f065084717006ec9";
+const worker="europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-worker@sha256:fc7483b5cb5881db19a9d7c380035efdd240486a44b23f16d6d987d1a12a32b0";
 const services=[['gameaction','gameAction',game,'http'],['processfilmstep','processFilmStep',worker,'http'],['generatefilm','generateFilm',worker,'cloudevent'],['recoverfilmqueue','recoverFilmQueue',worker,'http']];
 const apply=process.argv.includes('--apply');
 if(process.argv.slice(2).some(arg=>arg!=='--apply'))throw Error('Usage: node scripts/restore-stable-backend.mjs [--apply]');
@@ -14,7 +14,7 @@ const account=require(join(root,'auth.js')).getGlobalDefaultAccount();
 await require(join(root,'requireAuth.js')).requireAuth({project,...account,nonInteractive:true});
 const {Client}=require(join(root,'apiv2.js')),api=new Client({urlPrefix:'https://run.googleapis.com',apiVersion:'v2'});
 const opts=()=>({headers:{'x-goog-user-project':project}}),operations=[];
-console.log(`Validated release: 2026-10-23 failsafe, Google Node 22.23.2, project ${project}. ${apply?'RESTORE MODE':'READ ONLY'}`);
+console.log(`Validated release: 2026-12-13 themes, Node 22.23.2, project ${project}. ${apply?'RESTORE MODE':'READ ONLY'}`);
 for(const [service,target,image,signature] of services){
  const name=`projects/${project}/locations/${region}/services/${service}`,current=(await api.get('/'+name,opts())).body;
  if(current.template?.containers?.length!==1||current.template.containers[0].env?.find(e=>e.name==='FUNCTION_TARGET')?.value!==target)throw Error('Unexpected service configuration: '+service);

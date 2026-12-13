@@ -140,3 +140,12 @@ Les boutons de vote ont un état d’enregistrement explicite, puis un fond oran
 `npm test` couvre les refus successifs, erreurs transitoires, neuf films en parallèle, champs vides, trous d'images, réparation ciblée, votes et transitions. `node scripts/test-failsafe-live.mjs` teste une partie réelle complète, la reprise des votes et les questionnaires incomplets avec des soumissions identiques préchargées : aucun job IA ni appel payant. `node scripts/test-queue-live.mjs` teste séparément les déclencheurs et le worker sur un salon arrêté.
 
 Pour publier des changements **sans nouvelles dépendances** sur le socle actuellement validé : `node scripts/deploy-stable-backend.mjs` inspecte les fichiers, `--apply` construit les deux images complètes et publie les quatre services. Les dépendances sont comparées à la version validée et ne peuvent pas changer silencieusement. La fiche de publication est conservée sous `artifacts/releases/`. Cela préserve IAM, les secrets et les signatures des déclencheurs. Vérifier ensuite les tests réels, puis publier l'interface GitHub Pages.
+
+
+## Édition Noël — décembre 2026
+
+Le sélecteur de l’accueil permet de créer un salon Halloween (par défaut) ou Noël. Le catalogue `THEMES` centralise les noms, affiches et questionnaires. Les salons Noël utilisent `theme: christmas` et les neuf questions de Noël : réalisation, casting, personnage qui gâche Noël, genre, obstacle, moment de magie, effet spécial, scène WTF et titre. Les trois scènes illustrent respectivement la magie de Noël, l'effet spécial et la scène WTF. Le synopsis, les images de secours, les intitulés et le PDF suivent ce thème. Les salons existants sans thème restent des salons Halloween ; leurs questions et images sont conservées.
+
+L'interface ne montre plus les voix reçues par participant ni les scores cumulés pendant les questions ou avant le palmarès final, y compris pour l'animateur et en vue stream. Le nombre global de votants reste visible pour piloter la séance ; chacun voit toujours son propre choix. Les points sont calculés comme avant et apparaissent au palmarès et dans le PDF. Cette règle concerne l'affichage, pas une confidentialité des champs Firestore : l'état synchronisé contient encore les scores et les totaux.
+
+`tests/christmas.test.mjs` vérifie les genres des deux éditions, les rôles et scènes de Noël, le secours thématique, une partie complète et le maintien des points malgré leur masquage. `scripts/test-christmas-live.mjs` vérifie le nouveau salon et le questionnaire sur Firebase sans appel IA payant.

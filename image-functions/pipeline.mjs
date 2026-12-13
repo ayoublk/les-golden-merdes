@@ -35,7 +35,7 @@ export async function runStep({jobId,step,store,provider,enqueue,now=Date.now,ra
   if(alternative)info.safetyFallback=true;
   if(!retry&&step==='brief'&&!isAccountError(error)){
    // A local synopsis/bible removes a text outage as a dependency of the image queue.
-   const next=await store.complete(work,{brief:emergencyBrief(),safeFilm:!!work.sub.safetyFallback?.brief,briefFallback:true},now());
+   const next=await store.complete(work,{brief:emergencyBrief(work.sub.theme||work.room?.theme),safeFilm:!!work.sub.safetyFallback?.brief,briefFallback:true},now());
    if(next)await enqueue(jobId,next,0);
    return;
   }

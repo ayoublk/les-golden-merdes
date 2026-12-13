@@ -55,3 +55,12 @@ Les trois fonctions de génération partagent le même paquet source. Leur image
 `node scripts/deploy-stable-backend.mjs --apply` conserve les images complètes du runtime validé et remplace uniquement les modules applicatifs, sans nouvelle installation de dépendances. Les nouvelles images ont été construites avec Cloud Build `0a22c9ae-9629-4cfc-a608-b626c2de1c15` ; les quatre services ont atteint `Ready`. Une partie complète (`scripts/test-failsafe-live.mjs`) et le contrôle de file (`scripts/test-queue-live.mjs`) ont réussi sans génération IA payante. Les digests de cette version sont enregistrés dans `scripts/restore-stable-backend.mjs` : ce secours préserve maintenant les nouvelles fonctions.
 
 Le mode `--resume=artifacts/releases/<identifiant>.json --apply` du script de publication reprend la surveillance d'une construction déjà demandée. Le fichier est local et ignoré par Git. Ne pas relancer une construction pour une simple interruption de la surveillance.
+
+
+## Évolution du 13 décembre 2026
+
+Le site propose désormais les éditions Halloween et Noël au choix lors de la création du salon. Les résultats par participant sont masqués dans l'interface jusqu'au palmarès.
+
+Les images d'octobre avaient été supprimées par la règle Firebase de nettoyage à sept jours. La reconstruction utilise l'image officielle Node `22.23.2-bookworm-slim` (digest fixé dans le script), les `package-lock.json` existants et Google Functions Framework `3.5.1`. Les signatures HTTP / CloudEvent, les comptes de service, les paramètres et les références aux secrets sont conservés. Cloud Build : `e0a1c729-51a5-49df-89c4-26e908a0799a`.
+
+Le registre garde maintenant les trois dernières versions des seuls paquets `golden-merdes-game` et `golden-merdes-worker` ; la règle Firebase de nettoyage est conservée pour le reste. Le script de restauration et les bases du script de publication pointent vers la nouvelle version. `--rebuild-runtime` permet de reconstruire les conteneurs si une image de base applicative venait à disparaître ; aucune dépendance applicative ne change sans vérification des fichiers verrouillés.

@@ -20,8 +20,8 @@ export const gameAction=onCall({region:REGION,maxInstances:10,timeoutSeconds:60}
  if(!request.auth)throw new HttpsError('unauthenticated','Une connexion anonyme est nécessaire.');
  const uid=request.auth.uid,data=request.data||{},action=data.action;
  if(action==='create'){
-  const id=code(),ref=db.doc(`rooms/${id}`),quota=db.doc(`hostQuotas/${uid}`);
-  await db.runTransaction(async tx=>{const [q,existing]=await Promise.all([tx.get(quota),tx.get(ref)]);assert(!existing.exists,'Réessayez de créer le salon.');assert(Date.now()-(q.data()?.lastCreatedAt||0)>60000,'Attendez une minute avant de créer un autre salon.');assert((q.data()?.count||0)<30,'Limite de 30 salons par animateur atteinte.');saveRoom(tx,ref,{...game.newRoom(uid),code:id});tx.set(quota,{lastCreatedAt:Date.now(),count:(q.data()?.count||0)+1});});
+  const theme=data.theme===undefined?'halloween':data.theme;assert(typeof theme==='string'&&Object.hasOwn(game.THEMES,theme),'Thématique inconnue.');const id=code(),ref=db.doc(`rooms/${id}`),quota=db.doc(`hostQuotas/${uid}`);
+  await db.runTransaction(async tx=>{const [q,existing]=await Promise.all([tx.get(quota),tx.get(ref)]);assert(!existing.exists,'Réessayez de créer le salon.');assert(Date.now()-(q.data()?.lastCreatedAt||0)>60000,'Attendez une minute avant de créer un autre salon.');assert((q.data()?.count||0)<30,'Limite de 30 salons par animateur atteinte.');saveRoom(tx,ref,{...game.themedRoom(uid,theme),code:id});tx.set(quota,{lastCreatedAt:Date.now(),count:(q.data()?.count||0)+1});});
   return {code:id};
  }
  assert(typeof data.code==='string'&&/^[A-Z0-9]{6}$/.test(data.code),'Code de salon invalide.');
@@ -42,11 +42,11 @@ export const gameAction=onCall({region:REGION,maxInstances:10,timeoutSeconds:60}
   game.assertCursor(room,data.expected);
   if(action==='submit'){
    assert(player&&room.phase==='writing','Les révélations ont commencé ou vous n’êtes pas joueur.');
-   const answers=game.validateAnswers(data.answers),subRef=ref.collection('submissions').doc(uid),previous=(await tx.get(subRef)).data();
+   const answers=game.validateAnswers(data.answers,room.questions),subRef=ref.collection('submissions').doc(uid),previous=(await tx.get(subRef)).data();
    if(previous&&JSON.stringify(previous.answers)===JSON.stringify(answers)&&!(player.generation==='unavailable'&&imageGenerationEnabled.value()))return {ok:true};
    const revision=(previous?.revision||0)+1;
    player.submitted=true;player.generation=imageGenerationEnabled.value()?'queued':'unavailable';player.generationAt=Date.now();player.imagePlanVersion=3;player.generationCount=0;player.generationError=null;player.generationStage='brief';player.synopsisReady=false;
-   tx.set(subRef,{imagePlanVersion:3,answers,images:[],synopsis:'',artDirection:null,revision,attempt:1,submittedAt:Date.now()});
+   tx.set(subRef,{theme:room.theme||'halloween',imagePlanVersion:3,answers,images:[],synopsis:'',artDirection:null,revision,attempt:1,submittedAt:Date.now()});
    if(imageGenerationEnabled.value())tx.create(db.collection('generationJobs').doc(),{code:data.code,uid,revision,attempt:1,status:'queued',pipelineVersion:2,createdAt:Date.now()});saveRoom(tx,ref,room);return {ok:true};
   }
   if(action==='vote'){

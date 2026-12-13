@@ -6,8 +6,9 @@ import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const project='emestreamhalloween',region='europe-west1';
 const registry=`${region}-docker.pkg.dev/${project}/gcf-artifacts/`;
-const bases={game:registry+'emestreamhalloween__europe--west1__game_action@sha256:6bb7974cf20acb08c52c0f794be5701e59677b9cb58769952f6dbe47b61b4a10',worker:registry+'emestreamhalloween__europe--west1__process_film_step@sha256:705fb74e97e2cc426788b3b1393a529d0480c959f1138264cefa136869c6b47d'};
-if(process.argv.slice(2).some(arg=>arg!=='--apply'&&!/^--resume=artifacts\/releases\/\d+\.json$/.test(arg)))throw Error('Usage: node scripts/deploy-stable-backend.mjs [--apply]');
+const bases={game:"europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-game@sha256:d38b35d147908f516c40f1bfa17b3ead22e3580b77b60ca8f065084717006ec9",worker:"europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-worker@sha256:fc7483b5cb5881db19a9d7c380035efdd240486a44b23f16d6d987d1a12a32b0"};
+if(process.argv.slice(2).some(arg=>arg!=='--apply'&&arg!=='--rebuild-runtime'&&!/^--resume=artifacts\/releases\/\d+\.json$/.test(arg)))throw Error('Usage: node scripts/deploy-stable-backend.mjs [--apply]');
+const rebuild=process.argv.includes('--rebuild-runtime');
 const apply=process.argv.includes('--apply'),stamp=Date.now(),images=[],steps=[];
 const commands=['mkdir -p /workspace/source-game /workspace/source-worker'];
 for(const [kind,dir] of [['game','functions'],['worker','image-functions']]){
@@ -15,9 +16,16 @@ for(const [kind,dir] of [['game','functions'],['worker','image-functions']]){
   const stable=execFileSync('git',['show',`576c1e2:${dir}/${file}`],{encoding:'utf8'});
   if(JSON.stringify(JSON.parse(stable))!==JSON.stringify(JSON.parse(readFileSync(`${dir}/${file}`,'utf8'))))throw Error('Dependencies changed: '+dir+'/'+file);
  }
- const files=readdirSync(dir).filter(file=>/^[a-z-]+\.mjs$/.test(file));
+ const files=[...readdirSync(dir).filter(file=>/^[a-z-]+\.mjs$/.test(file)),...(rebuild?['package.json','package-lock.json']:[])];
  for(const file of files){const bytes=readFileSync(`${dir}/${file}`);for(let offset=0;offset<bytes.length;offset+=4500)commands.push(`printf %s '${bytes.subarray(offset,offset+4500).toString('base64')}' | base64 -d ${offset?'>>':'>'} /workspace/source-${kind}/${file}`);}
- const dockerfile=`FROM ${bases[kind]}\nCOPY source-${kind}/ /workspace/\nCOPY source-${kind}/ /app/\n`;
+ const dockerfile=rebuild?`FROM node:22.23.2-bookworm-slim@sha256:48e4b67d85f87bd551df43704e24d252f56cc5f8e9718841aace50f19948f0f9
+WORKDIR /workspace
+COPY source-${kind}/package*.json ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm install --prefix /opt/framework --omit=dev --no-audit --no-fund @google-cloud/functions-framework@3.5.1
+COPY source-${kind}/ ./
+ENV NODE_ENV=production
+CMD ["node","/opt/framework/node_modules/@google-cloud/functions-framework/build/src/main.js"]
+`:`FROM ${bases[kind]}\nCOPY source-${kind}/ /workspace/\nCOPY source-${kind}/ /app/\n`;
  commands.push(`printf %s '${Buffer.from(dockerfile).toString('base64')}' | base64 -d > /workspace/Dockerfile-${kind}`);
  const image=registry+`golden-merdes-${kind}:stable-runtime-${stamp}`;images.push(image);
  steps.push({id:kind,name:'gcr.io/cloud-builders/docker',args:['build','-f',`Dockerfile-${kind}`,'-t',image,'.'],waitFor:['source']});

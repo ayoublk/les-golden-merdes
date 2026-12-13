@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Les Golden Merdes, spéciale Noël">
+<defs><radialGradient id="night"><stop stop-color="#23614e"/><stop offset="1" stop-color="#091c19"/></radialGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0ad"/><stop offset=".5" stop-color="#bd8033"/><stop offset="1" stop-color="#f9d879"/></linearGradient><pattern id="snow" width="83" height="107" patternUnits="userSpaceOnUse"><circle cx="15" cy="22" r="2" fill="#fff4da" opacity=".7"/><circle cx="63" cy="68" r="1.5" fill="#fff4da" opacity=".5"/></pattern></defs>
+<path fill="url(#night)" d="M0 0h600v800H0z"/><path fill="url(#snow)" d="M0 0h600v800H0z"/>
+<rect x="22" y="22" width="556" height="756" fill="none" stroke="#c69a55"/><rect x="31" y="31" width="538" height="738" fill="none" stroke="#c69a55" opacity=".3"/>
+<text x="300" y="76" text-anchor="middle" fill="#efd5a2" font-family="Georgia" font-size="13" letter-spacing="4">LE SEPTIÈME STREAM PRÉSENTE</text>
+<text x="300" y="130" text-anchor="middle" fill="#e9bb78" font-family="monospace" font-size="15" letter-spacing="5">SPÉCIALE NOËL</text>
+<circle cx="300" cy="335" r="169" fill="#e5b663" opacity=".07"/><circle cx="300" cy="335" r="138" fill="none" stroke="#c8a05a" opacity=".2"/>
+<path d="m300 180-15 33h-36l29 22-11 34 33-21 32 21-11-34 29-22h-36z" fill="url(#gold)"/>
+<path d="m300 241-90 107h36l-74 92h46l-65 87h294l-65-87h46l-74-92h36z" fill="#246c4e" stroke="#bda46d" stroke-width="2"/>
+<path d="M237 338q75 50 125 24m-155 73q99 62 181 28" fill="none" stroke="url(#gold)" stroke-width="6"/>
+<g fill="#d36960"><circle cx="273" cy="311" r="9"/><circle cx="322" cy="394" r="12"/><circle cx="245" cy="476" r="12"/><circle cx="369" cy="501" r="9"/></g><g fill="#f2d89b"><circle cx="323" cy="324" r="5"/><circle cx="260" cy="406" r="5"/><circle cx="324" cy="490" r="5"/></g>
+<path d="M285 527h30v30h-30z" fill="#7d4a2d"/><path d="M58 565q165-45 245-7t239 5v38H58" fill="#e8e0cb"/>
+<g stroke="#e7c98a" stroke-width="2"><path d="M95 500h62v67H95z" fill="#9c3d43"/><path d="M126 500v67m-31-45h62"/><path d="M417 517h74v53h-74z" fill="#326d5b"/><path d="M453 517v53m-36-35h74"/></g>
+<text x="300" y="643" text-anchor="middle" fill="url(#gold)" font-family="Georgia" font-weight="bold" font-size="40" letter-spacing="2">LES GOLDEN</text>
+<text x="300" y="704" text-anchor="middle" fill="#f8e6bf" font-family="Georgia" font-weight="bold" font-size="63">MERDES</text>
+<text x="300" y="737" text-anchor="middle" fill="#e0bb83" font-family="monospace" font-size="11" letter-spacing="2">LE PIRE CADEAU DU CINÉMA.</text>
+</svg>
