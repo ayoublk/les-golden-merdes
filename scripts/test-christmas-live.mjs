@@ -18,7 +18,7 @@ try{
  const [host,a,b,absent]=users;await call(host,'create',{theme:'inconnu'},true);code=(await call(host,'create',{theme:'christmas'})).code;
  for(const [i,u] of [a,b,absent].entries())await call(u,'join',{name:['TEST Alice','TEST Bob','TEST Absent'][i]});
  await call(host,'start');await call(host,'beginReveal',{skipMissing:true},true);
- const r=await room(host);assert.equal(r.theme,'christmas');assert.match(r.questions[3].title,/Noël/);const answers=['', 'Casting fictif', '', 'comédie familiale', 'Une citrouille timide', '', 'Un fantôme en papier', '', ''];
+ const r=await room(host);assert.equal(r.theme,'christmas');assert.match(r.questions[3].title,/Noël/);assert.equal(r.questionSetVersion,2);assert.equal(r.questions[2].title,'Quel personnage inattendu débarque au réveillon ?');assert.equal(r.questions[7].title,'Tout mène à ce moment : à quoi ressemble votre grand final ?');const answers=['', 'Casting fictif', '', 'comédie familiale', 'Une citrouille timide', '', 'Un fantôme en papier', '', ''];
  for(const u of [a,b]){const p=r.players.find(p=>p.id===u.localId);p.submitted=true;p.generation='error';await api.patch(`${base}/rooms/${code}/submissions/${u.localId}`,encode({answers,images:[],imagePlanVersion:3,revision:1,attempt:1}).mapValue);}
  await api.patch(`${base}/rooms/${code}`,encode(r).mapValue);
  // Same-answer submission is idempotent: exercises validation without creating paid image jobs.

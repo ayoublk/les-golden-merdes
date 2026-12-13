@@ -46,7 +46,7 @@ export const gameAction=onCall({region:REGION,maxInstances:10,timeoutSeconds:60}
    if(previous&&JSON.stringify(previous.answers)===JSON.stringify(answers)&&!(player.generation==='unavailable'&&imageGenerationEnabled.value()))return {ok:true};
    const revision=(previous?.revision||0)+1;
    player.submitted=true;player.generation=imageGenerationEnabled.value()?'queued':'unavailable';player.generationAt=Date.now();player.imagePlanVersion=3;player.generationCount=0;player.generationError=null;player.generationStage='brief';player.synopsisReady=false;
-   tx.set(subRef,{theme:room.theme||'halloween',imagePlanVersion:3,answers,images:[],synopsis:'',artDirection:null,revision,attempt:1,submittedAt:Date.now()});
+   tx.set(subRef,{theme:room.theme||'halloween',questionSetVersion:room.questionSetVersion||1,imagePlanVersion:3,answers,images:[],synopsis:'',artDirection:null,revision,attempt:1,submittedAt:Date.now()});
    if(imageGenerationEnabled.value())tx.create(db.collection('generationJobs').doc(),{code:data.code,uid,revision,attempt:1,status:'queued',pipelineVersion:2,createdAt:Date.now()});saveRoom(tx,ref,room);return {ok:true};
   }
   if(action==='vote'){

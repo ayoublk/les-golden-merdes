@@ -6,7 +6,7 @@ import {readFileSync,readdirSync,mkdirSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const project='emestreamhalloween',region='europe-west1';
 const registry=`${region}-docker.pkg.dev/${project}/gcf-artifacts/`;
-const bases={game:"europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-game@sha256:d38b35d147908f516c40f1bfa17b3ead22e3580b77b60ca8f065084717006ec9",worker:"europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-worker@sha256:fc7483b5cb5881db19a9d7c380035efdd240486a44b23f16d6d987d1a12a32b0"};
+const bases={game:"europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-game@sha256:86d66d292dc140d4cc4e11df8b999f8997b7969f7d17f2ca33f821948fe07653",worker:"europe-west1-docker.pkg.dev/emestreamhalloween/gcf-artifacts/golden-merdes-worker@sha256:d8609893a5d7f1e511201b27b534fb76d3e79a7ea3aaad4f04042e4745873cdc"};
 if(process.argv.slice(2).some(arg=>arg!=='--apply'&&arg!=='--rebuild-runtime'&&!/^--resume=artifacts\/releases\/\d+\.json$/.test(arg)))throw Error('Usage: node scripts/deploy-stable-backend.mjs [--apply]');
 const rebuild=process.argv.includes('--rebuild-runtime');
 const apply=process.argv.includes('--apply'),stamp=Date.now(),images=[],steps=[];

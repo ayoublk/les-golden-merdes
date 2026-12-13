@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {eligible,nextStep,LEASE_MS,MAX_STEP_ATTEMPTS} from './pipeline.mjs';
 import {imageSteps} from './safety.mjs';
 function saveRoom(tx,ref,room){room.memberIds=[...room.players,...(room.spectators||[])].map(p=>p.id);tx.set(ref,room);}
-function updateFilm(room,sub){const film=room.films?.find(f=>f.id===sub.uid);if(film){film.theme=room.theme||'halloween';film.imagePlanVersion=sub.imagePlanVersion||2;film.images=[...(sub.images||[])];film.synopsis=sub.synopsis||'';film.synopsisStatus=sub.synopsis?'ready':'error';}}
+function updateFilm(room,sub){const film=room.films?.find(f=>f.id===sub.uid);if(film){film.theme=room.theme||'halloween';film.questionSetVersion=room.questionSetVersion||1;film.imagePlanVersion=sub.imagePlanVersion||2;film.images=[...(sub.images||[])];film.synopsis=sub.synopsis||'';film.synopsisStatus=sub.synopsis?'ready':'error';}}
 export function createStore(db){
  const controlRef=db.doc('generationControl/provider');
  const refs=job=>({roomRef:db.doc(`rooms/${job.code}`),subRef:db.doc(`rooms/${job.code}/submissions/${job.uid}`)});
